@@ -41,3 +41,9 @@ if (/\p{Letter}|\p{Number}|\s/u.test(ENTRY)) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
+// Verify the write landed exactly: read it back and refuse a
+// partial or altered file rather than shipping a wrong entry.
+import { readFileSync } from "node:fs";
+if (readFileSync("/output/entry.txt", "utf8") !== ENTRY) {
+  throw new Error("entry.txt does not match the single-emoji entry");
+}
